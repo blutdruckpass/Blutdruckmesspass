@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Erlaubt nur Dateien, die mit der App ausgeliefert werden. Verbindungen zu fremden Servern sperrt der Browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Blutdruckpass</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blutdruckpass">
+<meta name="theme-color" content="#eef3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a1a" media="(prefers-color-scheme: dark)">
+<style>
+:root {
+  color-scheme: light dark;
+  --grund: #eef3f1; --blatt: #ffffff; --feld: #f5f8f7; --linie: #c3d0cc;
+  --tinte: #14292b; --leise: #4c6264; --haupt: #0b5a60; --auf-haupt: #ffffff;
+  --rot: #b3262e; --warn-grund: #fff2d6; --warn-tinte: #5c3d00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #0e1a1a; --blatt: #182727; --feld: #102020; --linie: #3a4f4f;
+    --tinte: #e9f1ef; --leise: #a5b9b7; --haupt: #7fd0cb; --auf-haupt: #062524;
+    --rot: #ff8f8f; --warn-grund: #3b2e10; --warn-tinte: #ffdf9e;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--grund); color: var(--tinte);
+  font: 1.125rem/1.45 -apple-system, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.35rem; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 1rem; }
+h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+a { color: var(--haupt); }
+.kopf {
+  padding: calc(env(safe-area-inset-top) + .9rem) 1.1rem .8rem;
+  max-width: 48rem; margin: 0 auto;
+}
+main {
+  max-width: 48rem; margin: 0 auto;
+  padding: .4rem max(1.1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6.5rem) max(1.1rem, env(safe-area-inset-left));
+}
+.blatt { background: var(--blatt); border-radius: 1.1rem; padding: 1.1rem; margin-bottom: 1rem; }
+.leise { color: var(--leise); font-size: 1rem; }
+.hinweis {
+  background: var(--warn-grund); color: var(--warn-tinte);
+  border-radius: .9rem; padding: .85rem 1rem; margin-bottom: 1rem; font-size: 1rem;
+}
+.hinweis button { margin-top: .6rem; }
+
+/* Formular */
+.raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem .8rem; }
+.breit { grid-column: 1 / -1; }
+label { display: block; font-weight: 600; font-size: 1rem; margin-bottom: .3rem; }
+label small { white-space: nowrap; font-weight: 400; color: var(--leise); font-size: .9rem; }
+input, textarea {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; min-width: 0; min-height: 3.4rem; margin: 0;
+  padding: .7rem .8rem; border: 1.5px solid var(--linie); border-radius: .75rem;
+  background: var(--feld); color: var(--tinte); font: inherit;
+}
+input::-webkit-date-and-time-value { text-align: left; }
+input.zahl { font: 700 1.7rem/1.1 ui-rounded, -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+textarea { resize: vertical; min-height: 6rem; }
+#medi-text { min-height: 15rem; }
+input:focus, textarea:focus { border-color: var(--haupt); outline: 3px solid color-mix(in srgb, var(--haupt) 30%, transparent); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--haupt); outline-offset: 2px; }
+input[aria-invalid="true"] { border-color: var(--rot); }
+.fehler { color: var(--rot); font-weight: 600; margin-top: .9rem; }
+.fehler:empty { display: none; }
+
+/* Knöpfe */
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.knopf {
+  display: block; width: 100%; min-height: 3.5rem; padding: .7rem 1rem;
+  border: 1.5px solid var(--haupt); border-radius: .9rem; background: transparent;
+  color: var(--haupt); font-weight: 650;
+}
+.knopf.voll { background: var(--haupt); color: var(--auf-haupt); }
+.knopf.rot { border-color: var(--rot); color: var(--rot); }
+.knopf:active { opacity: .7; }
+.stapel { display: grid; gap: .7rem; margin-top: 1rem; }
+.klein { width: auto; min-height: 2.9rem; padding: .45rem 1rem; font-size: 1rem; border-radius: .7rem; }
+.reihe { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+
+/* Verlauf */
+.tag { font-size: 1.05rem; font-weight: 700; margin: 1.4rem .2rem .5rem; }
+.eintrag { background: var(--blatt); border-radius: 1.1rem; padding: .95rem 1.1rem; margin-bottom: .7rem; }
+.eintrag-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.druck { font: 700 2.1rem/1.1 ui-rounded, -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.druck small { font-size: 1rem; font-weight: 500; color: var(--leise); }
+.uhr { font-variant-numeric: tabular-nums; color: var(--leise); white-space: nowrap; }
+.neben { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; margin-top: .4rem; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .5rem; }
+
+/* Medikamente */
+#vorschau { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: .8rem; background: var(--feld); margin-bottom: 1rem; }
+progress { width: 100%; height: 1rem; accent-color: var(--haupt); margin-top: .7rem; }
+
+/* Navigation */
+nav {
+  position: fixed; inset: auto 0 0; background: var(--blatt); border-top: 1px solid var(--linie);
+  padding: .35rem env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + .25rem) env(safe-area-inset-left);
+}
+nav div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 48rem; margin: 0 auto; }
+nav button {
+  border: 0; background: none; color: var(--leise); min-height: 3.5rem; padding: .3rem .1rem;
+  font-size: .82rem; font-weight: 600; border-radius: .7rem;
+}
+nav svg { display: block; width: 1.7rem; height: 1.7rem; margin: 0 auto .15rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current="page"] { color: var(--haupt); }
+nav button[aria-current="page"] svg { stroke-width: 2.6; }
+
+/* Dialog, Meldung, Sperre */
+dialog {
+  width: min(30rem, calc(100vw - 2rem)); max-height: 85vh; overflow: auto; border: 0;
+  border-radius: 1.2rem; padding: 1.3rem; background: var(--blatt); color: var(--tinte);
+}
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog p { margin-top: .6rem; }
+dialog input { margin-top: .3rem; }
+dialog label { margin-top: 1rem; }
+#meldung {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 5.4rem); transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 2rem); background: var(--tinte); color: var(--grund);
+  padding: .8rem 1.1rem; border-radius: .9rem; font-weight: 600; z-index: 5;
+}
+#meldung:empty { display: none; }
+#sperre { max-width: 24rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 4rem) 1.2rem 2rem; text-align: center; }
+#sperre h1 { margin-bottom: 1.6rem; }
+.pin { text-align: center; letter-spacing: .6em; font-size: 1.8rem; font-weight: 700; }
+@media (min-width: 700px) {
+  body { font-size: 1.2rem; }
+  .blatt { padding: 1.6rem; }
+  nav button { font-size: .95rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="sperre" hidden>
+  <h1 class="titel">Blutdruckpass</h1>
+  <form id="sperre-form" novalidate>
+    <label for="sperre-pin">PIN eingeben</label>
+    <input id="sperre-pin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p class="fehler" id="sperre-fehler" role="alert"></p>
+    <div class="stapel">
+      <button class="knopf voll">Öffnen</button>
+      <button class="knopf" type="button" id="pin-vergessen">PIN vergessen</button>
+    </div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="kopf"><h1 class="titel">Blutdruckpass</h1></header>
+  <main>
+    <div class="hinweis" id="browser-hinweis" hidden>Diese App ist für Safari auf iPhone und iPad gemacht. Bitte öffne sie dort.</div>
+    <div class="hinweis" id="install-hinweis" hidden>
+      <strong>Zuerst zum Home-Bildschirm hinzufügen.</strong> Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Trage deine Werte erst danach in der installierten App ein, denn sie hat einen eigenen Speicher und sieht Einträge aus Safari nicht.
+      <button class="knopf klein" id="install-ok">Hinweis ausblenden</button>
+    </div>
+
+    <section id="s-eingabe">
+      <h2 id="form-titel">Neue Messung</h2>
+      <form id="form" class="blatt" novalidate>
+        <div class="raster">
+          <div><label for="f-datum">Datum</label><input id="f-datum" type="date"></div>
+          <div><label for="f-zeit">Uhrzeit</label><input id="f-zeit" type="time"></div>
+          <div><label for="f-sys">Systolisch <small>oberer Wert</small></label><input id="f-sys" class="zahl" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="f-dia">Diastolisch <small>unterer Wert</small></label><input id="f-dia" class="zahl" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="f-puls">Puls <small>pro Minute</small></label><input id="f-puls" class="zahl" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="f-gewicht">Gewicht <small>kg</small></label><input id="f-gewicht" class="zahl" inputmode="decimal" autocomplete="off"></div>
+          <div class="breit"><label for="f-zucker">Zucker-Messwert <small>mmol/l</small></label><input id="f-zucker" class="zahl" inputmode="decimal" autocomplete="off"></div>
+          <div class="breit"><label for="f-bemerkung">Bemerkung</label><textarea id="f-bemerkung" rows="3"></textarea></div>
+        </div>
+        <p class="fehler" id="form-fehler" role="alert"></p>
+        <div class="stapel">
+          <button class="knopf voll" id="form-speichern">Speichern</button>
+          <button class="knopf" type="button" id="form-abbrechen" hidden>Bearbeiten abbrechen</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="s-verlauf" hidden>
+      <h2>Verlauf</h2>
+      <div id="liste"></div>
+    </section>
+
+    <section id="s-medis" hidden>
+      <h2>Medikamentenliste</h2>
+      <div class="hinweis">Die Texterkennung kann Namen und Dosierungen falsch lesen. Sie ersetzt nicht die Prüfung durch Arzt oder Apotheke.</div>
+      <div class="blatt" id="medi-start">
+        <p>Fotografiere deine Liste möglichst gerade, scharf und bei gutem Licht. Der Text wird nur auf diesem Gerät gelesen.</p>
+        <div class="stapel">
+          <button class="knopf voll" id="medi-kamera">Foto aufnehmen</button>
+          <button class="knopf" id="medi-mediathek">Aus Fotomediathek laden</button>
+          <button class="knopf" id="medi-tippen">Ohne Foto eintippen</button>
+        </div>
+      </div>
+      <div class="blatt" id="medi-laeuft" hidden>
+        <h3>Text wird gelesen …</h3>
+        <p class="leise">Das kann bis zu einer Minute dauern. Bitte lass die App geöffnet.</p>
+        <progress id="medi-balken" max="1" value="0" aria-label="Fortschritt der Texterkennung"></progress>
+        <div class="stapel"><button class="knopf" id="medi-stopp">Abbrechen</button></div>
+      </div>
+      <form class="blatt" id="medi-form" novalidate hidden>
+        <h3 id="medi-form-titel">Bitte prüfen und korrigieren</h3>
+        <p class="leise" id="medi-info" style="margin-bottom:1rem"></p>
+        <img id="vorschau" alt="Aufgenommenes Foto der Medikamentenliste" hidden>
+        <label for="medi-datum">Datum der Liste</label>
+        <input id="medi-datum" type="date" style="margin-bottom:1rem">
+        <label for="medi-text">Medikamente</label>
+        <textarea id="medi-text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <p class="fehler" id="medi-fehler" role="alert"></p>
+        <div class="stapel">
+          <button class="knopf voll">Geprüft, jetzt speichern</button>
+          <button class="knopf" type="button" id="medi-verwerfen">Verwerfen</button>
+        </div>
+      </form>
+      <div id="medi-liste"></div>
+      <input type="file" id="datei-kamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="datei-foto" accept="image/*" hidden>
+    </section>
+
+    <section id="s-sicherung" hidden>
+      <h2>Sicherung</h2>
+      <div class="blatt">
+        <h3>Daten exportieren</h3>
+        <p>Erstellt eine CSV-Datei mit allen Messungen und Medikamentenlisten. Wähle im Teilen-Menü „In Dateien sichern“ und dann iCloud Drive, Ordner „Gesundheit“.</p>
+        <p class="leise" id="export-stand" style="margin-top:.6rem"></p>
+        <div class="stapel"><button class="knopf voll" id="export">Exportieren</button></div>
+      </div>
+      <div class="blatt">
+        <h3>Daten importieren</h3>
+        <p>Ergänzt fehlende Einträge aus einer CSV-Datei. Einträge mit gleichem Datum und gleicher Uhrzeit bleiben, wie sie sind.</p>
+        <div class="stapel"><button class="knopf" id="import">Datei importieren</button></div>
+        <input type="file" id="datei-csv" accept=".csv" hidden>
+      </div>
+      <div class="blatt">
+        <h3>Name</h3>
+        <p>Der Name steht oben in der App und in der Exportdatei. Die Angabe ist freiwillig und bleibt auf diesem Gerät, bis du exportierst.</p>
+        <p class="leise text" id="name-stand"></p>
+        <div class="stapel"><button class="knopf" id="name-schalter"></button></div>
+      </div>
+      <div class="blatt">
+        <h3>PIN beim Öffnen</h3>
+        <p>Die PIN ist nur eine Komfortfunktion. Den eigentlichen Schutz bildet der Code deines iPhones oder iPads.</p>
+        <p class="leise" id="pin-stand" style="margin-top:.6rem"></p>
+        <div class="stapel"><button class="knopf" id="pin-schalter"></button></div>
+      </div>
+      <div class="blatt">
+        <h3>Hilfe</h3>
+        <p><a href="anleitung.html">Bedienungsanleitung öffnen</a></p>
+        <p class="leise" id="offline-stand" style="margin-top:.6rem">Offline-Nutzung wird vorbereitet …</p>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Hauptmenü"><div>
+    <button data-tab="eingabe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Eingabe</button>
+    <button data-tab="verlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Verlauf</button>
+    <button data-tab="medis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7zM7 10l7 7"/></svg>Medikamente</button>
+    <button data-tab="sicherung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Sicherung</button>
+  </div></nav>
+</div>
+
+<div id="meldung" role="status"></div>
+<dialog id="dialog" aria-labelledby="dialog-titel">
+  <h3 id="dialog-titel"></h3>
+  <div id="dialog-inhalt"></div>
+  <p class="fehler" id="dialog-fehler" role="alert"></p>
+  <div class="stapel">
+    <button class="knopf voll" id="dialog-ja"></button>
+    <button class="knopf" id="dialog-nein"></button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const KOPFZEILE = ['Datum', 'Uhrzeit', 'systolisch', 'diastolisch', 'Puls', 'Gewicht', 'Zucker Messwert', 'Bemerkung'];
+const MEDI_ABSCHNITT = 'Medikamentenlisten';
+const FELDER = {
+  sys:     { name: 'Systolisch',      min: 70, max: 250, einheit: 'mmHg' },
+  dia:     { name: 'Diastolisch',     min: 40, max: 150, einheit: 'mmHg' },
+  puls:    { name: 'Puls',            min: 30, max: 220, einheit: 'pro Minute' },
+  gewicht: { name: 'Gewicht',         min: 30, max: 250, einheit: 'kg' },
+  zucker:  { name: 'Zucker-Messwert', min: 2.2, max: 27.8, einheit: 'mmol/l' }
+};
+const ZAHLEN = Object.keys(FELDER);
+const $ = id => document.getElementById(id);
+
+/* ---------- Hilfen ---------- */
+const zwei = n => String(n).padStart(2, '0');
+const heute = (d = new Date()) => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+const jetzt = (d = new Date()) => `${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
+const datumDe = iso => iso.split('-').reverse().join('.');
+const zahlDe = n => n == null ? '' : String(n).replace('.', ',');
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+function zahl(text) {              // leer → null, ungültig → NaN
+  const s = String(text ?? '').trim().replace(',', '.');
+  if (!s) return null;
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+function datumLesen(text) {        // TT.MM.JJJJ oder JJJJ-MM-TT → ISO
+  let j, m, t, r;
+  if ((r = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(text))) [, t, m, j] = r;
+  else if ((r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text))) [, j, m, t] = r;
+  else return null;
+  if (j.length === 2) j = '20' + j;
+  const d = new Date(+j, +m - 1, +t);
+  return d.getMonth() === +m - 1 && d.getDate() === +t ? heute(d) : null;
+}
+function zeitLesen(text) {
+  const r = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(text);
+  return r && +r[1] < 24 && +r[2] < 60 ? `${zwei(r[1])}:${r[2]}` : null;
+}
+function el(tag, klasse, ...kinder) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  e.append(...kinder);
+  return e;
+}
+function knopf(text, klasse, aktion) {
+  const b = el('button', 'knopf klein ' + klasse, text);
+  b.type = 'button';
+  b.onclick = aktion;
+  return b;
+}
+let meldungTimer;
+function melde(text) {
+  $('meldung').textContent = text;
+  clearTimeout(meldungTimer);
+  meldungTimer = setTimeout(() => { $('meldung').textContent = ''; }, 4000);
+}
+
+/* ---------- Dialog ----------
+   „ja“ läuft direkt im Fingertipp. iOS erlaubt Kamera, Dateiauswahl und Teilen-Menü nur dann.
+   Gibt „ja“ false zurück, bleibt der Dialog offen. */
+function frage({ titel, inhalt = [], ja, nein = 'Abbrechen', rot = false, beiJa }) {
+  $('dialog-titel').textContent = titel;
+  $('dialog-inhalt').replaceChildren(...[].concat(inhalt).map(x => typeof x === 'string' ? el('p', '', x) : x));
+  $('dialog-fehler').textContent = '';
+  $('dialog-ja').textContent = ja;
+  $('dialog-ja').className = 'knopf ' + (rot ? 'rot' : 'voll');
+  $('dialog-nein').textContent = nein;
+  $('dialog-nein').hidden = nein === null;
+  $('dialog-ja').onclick = () => {
+    if (beiJa && beiJa() === false) return;
+    if ($('dialog').open && $('dialog-titel').textContent === titel) $('dialog').close();
+  };
+  if (!$('dialog').open) $('dialog').showModal();
+}
+$('dialog-nein').onclick = () => $('dialog').close();
+$('dialog').addEventListener('close', () => {
+  if (!$('dialog').open) $('dialog-inhalt').replaceChildren();   // eingegebene PINs nicht stehen lassen
+});
+const info = (titel, inhalt) => frage({ titel, inhalt, ja: 'OK', nein: null });
+
+/* ---------- Speicher ---------- */
+function lies(schluessel) {
+  const roh = localStorage.getItem(schluessel);
+  if (!roh) return [];
+  try {
+    const wert = JSON.parse(roh);
+    if (Array.isArray(wert)) return wert;
+  } catch {}
+  localStorage.setItem(schluessel + '.defekt', roh);   // unlesbare Daten nicht überschreiben
+  localStorage.removeItem(schluessel);
+  return [];
+}
+function schreib(schluessel, wert) {
+  try {
+    localStorage.setItem(schluessel, JSON.stringify(wert));
+    return true;
+  } catch {
+    info('Speichern nicht möglich', 'Der Browser-Speicher ist voll oder gesperrt. Die Änderung wurde nicht gespeichert. Bitte nutze die App nicht im privaten Modus.');
+    return false;
+  }
+}
+const eintraege = () => lies('bp.eintraege');
+const medis = () => lies('bp.medis');
+const zeitpunkt = e => e.datum + ' ' + e.zeit;
+
+/* ---------- Name ---------- */
+function nameLesen() {
+  try { return String(JSON.parse(localStorage.getItem('bp.name')) || ''); } catch { return ''; }
+}
+const titel = () => ('Blutdruckpass ' + nameLesen()).trim();
+function zeichneTitel() {
+  document.title = titel();
+  for (const h of document.querySelectorAll('.titel')) h.textContent = titel();
+}
+
+/* ---------- Navigation ---------- */
+function zeige(tab) {
+  for (const b of document.querySelectorAll('nav button')) {
+    const aktiv = b.dataset.tab === tab;
+    $('s-' + b.dataset.tab).hidden = !aktiv;
+    if (aktiv) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  if (tab === 'verlauf') zeichneVerlauf();
+  if (tab === 'medis') zeichneMedis();
+  if (tab === 'sicherung') zeichneSicherung();
+  scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => zeige(b.dataset.tab);
+
+/* ---------- Messung erfassen ---------- */
+let bearbeiteId = null;
+let zeitVonHand = false;
+
+function zeitAktualisieren() {
+  if (bearbeiteId || zeitVonHand || [$('f-datum'), $('f-zeit')].includes(document.activeElement)) return;
+  $('f-datum').value = heute();
+  $('f-zeit').value = jetzt();
+}
+$('f-datum').addEventListener('input', () => { zeitVonHand = true; });
+$('f-zeit').addEventListener('input', () => { zeitVonHand = true; });
+setInterval(zeitAktualisieren, 15000);
+
+function formLeeren() {
+  bearbeiteId = null; zeitVonHand = false;
+  $('form').reset();
+  for (const f of ZAHLEN) $('f-' + f).removeAttribute('aria-invalid');
+  $('form-fehler').textContent = '';
+  $('form-titel').textContent = 'Neue Messung';
+  $('form-speichern').textContent = 'Speichern';
+  $('form-abbrechen').hidden = true;
+  zeitAktualisieren();
+}
+function bearbeite(e) {
+  formLeeren();
+  bearbeiteId = e.id;
+  $('f-datum').value = e.datum;
+  $('f-zeit').value = e.zeit;
+  for (const f of ZAHLEN) $('f-' + f).value = zahlDe(e[f]);
+  $('f-bemerkung').value = e.bemerkung;
+  $('form-titel').textContent = 'Messung bearbeiten';
+  $('form-speichern').textContent = 'Änderung speichern';
+  $('form-abbrechen').hidden = false;
+  zeige('eingabe');
+}
+$('form-abbrechen').onclick = () => { formLeeren(); zeige('verlauf'); };
+
+function auffaellig(e) {
+  const punkte = [];
+  for (const f of ZAHLEN) {
+    const { name, min, max, einheit } = FELDER[f];
+    if (e[f] != null && (e[f] < min || e[f] > max)) {
+      punkte.push(`${name}: ${zahlDe(e[f])} ${einheit} (üblich sind ${zahlDe(min)} bis ${zahlDe(max)})`);
+    }
+  }
+  if (e.sys != null && e.dia != null && e.dia >= e.sys) punkte.push('Der untere Blutdruckwert ist nicht kleiner als der obere.');
+  if (zeitpunkt(e) > heute() + ' ' + jetzt()) punkte.push('Datum und Uhrzeit liegen in der Zukunft.');
+  return punkte;
+}
+
+$('form').onsubmit = ev => {
+  ev.preventDefault();
+  const fehler = text => { $('form-fehler').textContent = text; };
+  fehler('');
+  const e = { id: bearbeiteId || neueId(), datum: $('f-datum').value, zeit: $('f-zeit').value.slice(0, 5), bemerkung: $('f-bemerkung').value.trim() };
+  const ungueltig = [];
+  for (const f of ZAHLEN) {
+    e[f] = zahl($('f-' + f).value);
+    const falsch = Number.isNaN(e[f]);
+    $('f-' + f).setAttribute('aria-invalid', falsch);
+    if (falsch) ungueltig.push(FELDER[f].name);
+  }
+  if (!e.datum || !e.zeit) return fehler('Bitte Datum und Uhrzeit angeben.');
+  if (ungueltig.length) return fehler('Bitte nur Zahlen eingeben bei: ' + ungueltig.join(', ') + '.');
+  if (ZAHLEN.every(f => e[f] == null) && !e.bemerkung) return fehler('Bitte mindestens einen Wert oder eine Bemerkung eingeben.');
+  if (eintraege().some(x => x.id !== e.id && zeitpunkt(x) === zeitpunkt(e))) {
+    return fehler(`Für den ${datumDe(e.datum)} um ${e.zeit} Uhr gibt es schon einen Eintrag. Bitte ändere die Uhrzeit oder bearbeite den vorhandenen Eintrag im Verlauf.`);
+  }
+  const speichern = () => {
+    const alle = eintraege().filter(x => x.id !== e.id);
+    alle.push(e);
+    if (!schreib('bp.eintraege', alle)) return false;
+    document.activeElement?.blur();
+    formLeeren();
+    zeige('verlauf');
+    melde('Messung gespeichert');
+  };
+  const punkte = auffaellig(e);
+  if (!punkte.length) return void speichern();
+  frage({
+    titel: 'Stimmen diese Werte?',
+    inhalt: [...punkte, 'Bitte prüfe, ob du dich vertippt hast.'],
+    ja: 'Trotzdem speichern', nein: 'Werte korrigieren', beiJa: speichern
+  });
+};
+
+/* ---------- Verlauf ---------- */
+function zeichneVerlauf() {
+  const alle = eintraege().sort((a, b) => zeitpunkt(b).localeCompare(zeitpunkt(a)));
+  const ziel = $('liste');
+  ziel.replaceChildren();
+  if (!alle.length) {
+    ziel.append(el('div', 'blatt', 'Noch keine Messungen. Trage unter „Eingabe“ deine erste Messung ein.'));
+    return;
+  }
+  let tag = '';
+  for (const e of alle) {
+    if (e.datum !== tag) {
+      tag = e.datum;
+      const [j, m, t] = tag.split('-').map(Number);
+      ziel.append(el('h3', 'tag', new Date(j, m - 1, t).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
+    }
+    const kopf = el('div', 'eintrag-kopf');
+    const druck = el('div', 'druck');
+    if (e.sys != null || e.dia != null) druck.append(`${zahlDe(e.sys) || '–'}/${zahlDe(e.dia) || '–'} `, el('small', '', 'mmHg'));
+    kopf.append(druck, el('div', 'uhr', e.zeit + ' Uhr'));
+    const neben = el('div', 'neben');
+    if (e.puls != null) neben.append(el('span', '', 'Puls ' + zahlDe(e.puls)));
+    if (e.gewicht != null) neben.append(el('span', '', `Gewicht ${zahlDe(e.gewicht)} kg`));
+    if (e.zucker != null) neben.append(el('span', '', `Zucker ${zahlDe(e.zucker)} mmol/l`));
+    const karte = el('article', 'eintrag', kopf, neben);
+    if (e.bemerkung) karte.append(el('p', 'text', e.bemerkung));
+    karte.append(el('div', 'reihe',
+      knopf('Bearbeiten', '', () => bearbeite(e)),
+      knopf('Löschen', 'rot', () => frage({
+        titel: 'Messung löschen?',
+        inhalt: `Die Messung vom ${datumDe(e.datum)} um ${e.zeit} Uhr wird endgültig von diesem Gerät gelöscht.`,
+        ja: 'Löschen', rot: true,
+        beiJa: () => {
+          if (!schreib('bp.eintraege', eintraege().filter(x => x.id !== e.id))) return false;
+          if (bearbeiteId === e.id) formLeeren();
+          zeichneVerlauf();
+          melde('Messung gelöscht');
+        }
+      }))));
+    ziel.append(karte);
+  }
+}
+
+/* ---------- Medikamentenliste ---------- */
+let mediId = null, lauf = 0, ocr = null, vorschauUrl = null;
+
+function mediAnsicht(teil) {
+  for (const t of ['start', 'laeuft', 'form']) $('medi-' + t).hidden = t !== teil;
+  $('medi-liste').hidden = teil !== 'start';
+}
+function mediZurueck() {
+  mediId = null;
+  $('medi-form').reset();
+  $('medi-fehler').textContent = '';
+  $('vorschau').hidden = true;
+  $('vorschau').removeAttribute('src');
+  if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
+  vorschauUrl = null;
+  mediAnsicht('start');
+  zeichneMedis();
+}
+function mediPruefen(titel, text, hinweis, datum = heute()) {
+  $('medi-form-titel').textContent = titel;
+  $('medi-info').textContent = hinweis;
+  $('medi-text').value = text;
+  $('medi-datum').value = datum;
+  $('vorschau').hidden = !vorschauUrl;
+  mediAnsicht('form');
+}
+$('medi-kamera').onclick = () => frage({
+  titel: 'Kamera verwenden?',
+  inhalt: 'Die App öffnet die Kamera, um deine Medikamentenliste zu fotografieren. Das Foto bleibt auf diesem Gerät und wird in der App nicht gespeichert.',
+  ja: 'Kamera öffnen', beiJa: () => { $('datei-kamera').click(); }
+});
+$('medi-mediathek').onclick = () => frage({
+  titel: 'Fotomediathek öffnen?',
+  inhalt: 'Du wählst selbst ein Foto aus. Die App sieht nur dieses eine Foto. Es bleibt auf diesem Gerät und wird in der App nicht gespeichert.',
+  ja: 'Foto auswählen', beiJa: () => { $('datei-foto').click(); }
+});
+$('medi-tippen').onclick = () => mediPruefen('Medikamentenliste eintippen', '', 'Am besten eine Zeile pro Medikament, zum Beispiel mit Name, Stärke und Einnahmezeiten.');
+for (const id of ['datei-kamera', 'datei-foto']) {
+  $(id).onchange = ev => {
+    const foto = ev.target.files[0];
+    ev.target.value = '';
+    if (foto) leseFoto(foto);
+  };
+}
+
+function ladeTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((gut, schlecht) => {
+    const s = document.createElement('script');
+    s.src = 'tesseract/tesseract.min.js';
+    s.onload = gut;
+    s.onerror = () => { s.remove(); schlecht(new Error('Bibliothek nicht geladen')); };
+    document.head.append(s);
+  });
+}
+async function verkleinern(url) {   // begrenzt den Speicherbedarf und übernimmt die Drehung des Fotos
+  const bild = new Image();
+  bild.src = url;
+  await bild.decode();
+  const faktor = Math.min(1, 2600 / Math.max(bild.naturalWidth, bild.naturalHeight));
+  const flaeche = document.createElement('canvas');
+  flaeche.width = Math.round(bild.naturalWidth * faktor);
+  flaeche.height = Math.round(bild.naturalHeight * faktor);
+  const stift = flaeche.getContext('2d');
+  stift.fillStyle = '#fff';
+  stift.fillRect(0, 0, flaeche.width, flaeche.height);
+  stift.drawImage(bild, 0, 0, flaeche.width, flaeche.height);
+  return flaeche;
+}
+function ocrBeenden() {
+  if (ocr) ocr.terminate();
+  ocr = null;
+}
+async function leseFoto(foto) {
+  const nr = ++lauf;
+  if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
+  vorschauUrl = URL.createObjectURL(foto);
+  $('vorschau').src = vorschauUrl;
+  $('medi-balken').value = 0;
+  mediAnsicht('laeuft');
+  try {
+    const flaeche = await verkleinern(vorschauUrl);
+    await ladeTesseract();
+    if (nr !== lauf) return;
+    const pfad = name => new URL('tesseract/' + name, location.href).href;
+    const arbeiter = await Tesseract.createWorker('deu', 1, {
+      workerPath: pfad('worker.min.js'),
+      corePath: pfad('tesseract-core-simd-lstm.wasm.js'),
+      langPath: new URL('tesseract', location.href).href,
+      workerBlobURL: false, gzip: true, cacheMethod: 'none',
+      logger: m => { if (nr === lauf && m.status === 'recognizing text') $('medi-balken').value = m.progress; },
+      errorHandler: () => {}
+    });
+    if (nr !== lauf) return void arbeiter.terminate();
+    ocr = arbeiter;
+    await arbeiter.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
+    const { data } = await arbeiter.recognize(flaeche);
+    if (nr !== lauf) return;
+    const text = data.text.replace(/[ \t]+$/gm, '').replace(/ {3,}/g, '  ').replace(/\n{3,}/g, '\n\n').trim();
+    mediPruefen('Bitte prüfen und korrigieren', text,
+      !text ? 'Es wurde kein Text erkannt. Tippe die Liste ein oder verwirf den Vorgang und mache ein neues Foto.'
+      : data.confidence < 70 ? 'Der Text war schwer lesbar. Vergleiche jede Zeile genau mit dem Foto oder mache ein neues.'
+      : 'Vergleiche jeden Namen und jede Dosierung mit dem Foto.');
+  } catch (f) {
+    if (nr !== lauf) return;
+    console.error(f);
+    mediPruefen('Medikamentenliste eintippen', '', 'Das Foto konnte nicht gelesen werden. Du kannst die Liste hier selbst eintippen.');
+  } finally {
+    if (nr === lauf) ocrBeenden();
+  }
+}
+$('medi-stopp').onclick = () => { lauf++; ocrBeenden(); mediZurueck(); };
+$('medi-verwerfen').onclick = () => {
+  if (!$('medi-text').value.trim()) return mediZurueck();
+  frage({ titel: 'Text verwerfen?', inhalt: 'Der Text in diesem Formular wird nicht gespeichert.', ja: 'Verwerfen', nein: 'Weiter bearbeiten', rot: true, beiJa: mediZurueck });
+};
+$('medi-form').onsubmit = ev => {
+  ev.preventDefault();
+  const m = { id: mediId || neueId(), datum: $('medi-datum').value, text: $('medi-text').value.trim() };
+  if (!m.datum || !m.text) {
+    $('medi-fehler').textContent = m.datum ? 'Bitte trage mindestens ein Medikament ein.' : 'Bitte gib ein Datum an.';
+    return;
+  }
+  const alle = medis().filter(x => x.id !== m.id);
+  alle.push(m);
+  if (!schreib('bp.medis', alle)) return;
+  mediZurueck();
+  scrollTo(0, 0);
+  melde('Medikamentenliste gespeichert');
+};
+function zeichneMedis() {
+  const ziel = $('medi-liste');
+  ziel.replaceChildren();
+  for (const m of medis().sort((a, b) => b.datum.localeCompare(a.datum))) {
+    ziel.append(el('article', 'eintrag',
+      el('h3', '', 'Liste vom ' + datumDe(m.datum)),
+      el('p', 'text', m.text),
+      el('div', 'reihe',
+        knopf('Bearbeiten', '', () => { mediId = m.id; mediPruefen('Medikamentenliste bearbeiten', m.text, '', m.datum); scrollTo(0, 0); }),
+        knopf('Löschen', 'rot', () => frage({
+          titel: 'Medikamentenliste löschen?',
+          inhalt: `Die Liste vom ${datumDe(m.datum)} wird endgültig von diesem Gerät gelöscht.`,
+          ja: 'Löschen', rot: true,
+          beiJa: () => {
+            if (!schreib('bp.medis', medis().filter(x => x.id !== m.id))) return false;
+            zeichneMedis();
+            melde('Medikamentenliste gelöscht');
+          }
+        })))));
+  }
+}
+
+/* ---------- CSV ---------- */
+// Text, der mit = + - @ beginnt, würde Excel als Formel deuten. Ein Apostroph davor verhindert das; der Import entfernt ihn wieder.
+const formelSchutz = s => /^'*[=+\-@]/.test(s) ? "'" + s : s;
+const formelFrei = s => /^'+[=+\-@]/.test(s) ? s.slice(1) : s;
+const zelle = s => /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+
+function csvErzeugen() {
+  const zeilen = [[titel()], KOPFZEILE];
+  for (const e of eintraege().sort((a, b) => zeitpunkt(a).localeCompare(zeitpunkt(b)))) {
+    zeilen.push([datumDe(e.datum), e.zeit, ...ZAHLEN.map(f => zahlDe(e[f])), formelSchutz(e.bemerkung)]);
+  }
+  const listen = medis().sort((a, b) => a.datum.localeCompare(b.datum));
+  if (listen.length) {
+    zeilen.push([], [MEDI_ABSCHNITT], ['Datum', 'Medikamentenliste']);
+    for (const m of listen) zeilen.push([datumDe(m.datum), formelSchutz(m.text)]);
+  }
+  return '\uFEFF' + zeilen.map(z => z.map(zelle).join(';')).join('\r\n') + '\r\n';
+}
+function csvZerlegen(text, trenner) {
+  const zeilen = [];
+  let zeile = [], feld = '', innen = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (innen) {
+      if (c !== '"') feld += c;
+      else if (text[i + 1] === '"') { feld += '"'; i++; }
+      else innen = false;
+    } else if (c === '"' && !feld) innen = true;
+    else if (c === trenner) { zeile.push(feld); feld = ''; }
+    else if (c === '\n') { zeile.push(feld); zeilen.push(zeile); zeile = []; feld = ''; }
+    else feld += c;
+  }
+  if (feld || zeile.length) { zeile.push(feld); zeilen.push(zeile); }
+  return zeilen.map(z => z.map(f => f.trim()));
+}
+function csvLesen(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const kopf = /^"?Datum"?[ ]*([;,\t])[ ]*"?Uhrzeit/im.exec(text);
+  if (!kopf) return null;
+  const ergebnis = { eintraege: [], medis: [], unlesbar: 0 };
+  let teil = '';
+  for (const z of csvZerlegen(text, kopf[1])) {
+    const [a = '', b = ''] = z;
+    if (z.every(f => !f)) continue;
+    if (/^datum$/i.test(a)) { teil = /^uhrzeit$/i.test(b) ? 'messung' : 'medis'; continue; }
+    if (a === MEDI_ABSCHNITT) { teil = 'medis'; continue; }
+    if (!teil) continue;
+    const datum = datumLesen(a);
+    if (teil === 'medis') {
+      if (datum && b) ergebnis.medis.push({ datum, text: formelFrei(b) });
+      else ergebnis.unlesbar++;
+      continue;
+    }
+    const e = { datum, zeit: zeitLesen(b), bemerkung: formelFrei(z[7] || '') };
+    ZAHLEN.forEach((f, i) => { e[f] = zahl(z[i + 2]); });
+    if (e.datum && e.zeit && !ZAHLEN.some(f => Number.isNaN(e[f]))) ergebnis.eintraege.push(e);
+    else ergebnis.unlesbar++;
+  }
+  return ergebnis;
+}
+
+/* ---------- Export ---------- */
+function exportGemerkt() {
+  try { localStorage.setItem('bp.export', new Date().toISOString()); } catch {}
+  zeichneSicherung();
+}
+function herunterladen(datei) {
+  const url = URL.createObjectURL(datei);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = datei.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  exportGemerkt();
+  melde('Datei wurde heruntergeladen');
+}
+function exportieren() {
+  const d = new Date();
+  const vorne = titel().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/-$/, '');   // nur Zeichen, die in Dateinamen erlaubt sind
+  const name = `${vorne}_${heute(d)}_${jetzt(d).replace(':', '')}.csv`;
+  const datei = new File([csvErzeugen()], name, { type: 'text/csv' });
+  if (!navigator.canShare?.({ files: [datei] })) return herunterladen(datei);
+  navigator.share({ files: [datei] }).then(() => {
+    exportGemerkt();
+    melde('Export abgeschlossen');
+  }, f => {
+    if (f.name === 'AbortError') melde('Export abgebrochen. Es wurde nichts gesichert.');
+    else herunterladen(datei);
+  });
+}
+$('export').onclick = () => {
+  const n = eintraege().length, m = medis().length;
+  if (!n && !m) return info('Nichts zu exportieren', 'Es sind noch keine Messungen oder Medikamentenlisten gespeichert.');
+  frage({
+    titel: 'Jetzt exportieren?',
+    inhalt: [`Die Datei enthält ${anzahl(n, 'Messung', 'Messungen')} und ${anzahl(m, 'Medikamentenliste', 'Medikamentenlisten')}.`,
+      'Tippe im nächsten Schritt auf „In Dateien sichern“ und wähle iCloud Drive, Ordner „Gesundheit“.'],
+    ja: 'Ja, exportieren', nein: 'Nicht jetzt', beiJa: () => { exportieren(); }
+  });
+};
+const anzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+
+function zeichneSicherung() {
+  const zuletzt = localStorage.getItem('bp.export');
+  $('export-stand').textContent = zuletzt
+    ? `Letzter Export: ${datumDe(heute(new Date(zuletzt)))} um ${jetzt(new Date(zuletzt))} Uhr`
+    : 'Auf diesem Gerät wurde noch nichts exportiert.';
+  const name = nameLesen();
+  $('name-stand').textContent = name ? 'Eingetragen: ' + name : 'Es ist kein Name eingetragen.';
+  $('name-schalter').textContent = name ? 'Namen ändern' : 'Namen eingeben';
+  const an = !!localStorage.getItem('bp.pin');
+  $('pin-stand').textContent = an ? 'Die PIN ist eingeschaltet.' : 'Die PIN ist ausgeschaltet.';
+  $('pin-schalter').textContent = an ? 'PIN ausschalten' : 'PIN einrichten';
+}
+
+$('name-schalter').onclick = () => {
+  const l = el('label', '', 'Name'); l.htmlFor = 'name-neu';
+  const i = el('input');
+  Object.assign(i, { id: 'name-neu', type: 'text', maxLength: 60, autocomplete: 'off', autocapitalize: 'words', spellcheck: false, value: nameLesen() });
+  frage({
+    titel: nameLesen() ? 'Namen ändern' : 'Namen eingeben',
+    inhalt: [l, i, el('p', 'leise', 'Lass das Feld leer, wenn kein Name angezeigt werden soll.')],
+    ja: 'Speichern',
+    beiJa: () => {
+      const name = i.value.replace(/\s+/g, ' ').trim();
+      if (!schreib('bp.name', name)) return false;
+      zeichneTitel();
+      zeichneSicherung();
+      melde(name ? 'Name gespeichert' : 'Kein Name eingetragen');
+    }
+  });
+};
+
+/* ---------- Import ---------- */
+$('import').onclick = () => frage({
+  titel: 'Dateien öffnen?',
+  inhalt: 'Du wählst selbst eine CSV-Datei aus. Die App liest nur diese eine Datei und ergänzt daraus fehlende Einträge.',
+  ja: 'Datei auswählen', beiJa: () => { $('datei-csv').click(); }
+});
+$('datei-csv').onchange = async ev => {
+  const datei = ev.target.files[0];
+  if (!datei) return;
+  let gelesen = null;
+  try {
+    const bytes = await datei.arrayBuffer();
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { text = new TextDecoder('windows-1252').decode(bytes); }   // zum Beispiel nach dem Speichern in Excel
+    gelesen = csvLesen(text);
+  } catch {}
+  ev.target.value = '';
+  if (!gelesen) return info('Datei nicht erkannt', 'Das ist keine lesbare Blutdruckpass-Datei. Es wurde nichts geändert.');
+  zusammenfuehren(gelesen);
+};
+function zusammenfuehren(neu) {
+  const alle = eintraege(), listen = medis();
+  const vorhanden = new Map(alle.map(e => [zeitpunkt(e), e]));
+  let plus = 0, doppelt = 0, anders = 0, plusMedis = 0, doppeltMedis = 0;
+  for (const e of neu.eintraege) {
+    const alt = vorhanden.get(zeitpunkt(e));
+    if (alt) {
+      doppelt++;
+      if ([...ZAHLEN, 'bemerkung'].some(f => alt[f] !== e[f])) anders++;
+      continue;
+    }
+    e.id = neueId();
+    vorhanden.set(zeitpunkt(e), e);
+    alle.push(e);
+    plus++;
+  }
+  const bekannt = new Set(listen.map(m => m.datum + '\n' + m.text));
+  for (const m of neu.medis) {
+    if (bekannt.has(m.datum + '\n' + m.text)) { doppeltMedis++; continue; }
+    bekannt.add(m.datum + '\n' + m.text);
+    listen.push({ id: neueId(), ...m });
+    plusMedis++;
+  }
+  if (plus && !schreib('bp.eintraege', alle)) return;
+  if (plusMedis && !schreib('bp.medis', listen)) return;
+  const text = [`Neu hinzugefügt: ${anzahl(plus, 'Messung', 'Messungen')} und ${anzahl(plusMedis, 'Medikamentenliste', 'Medikamentenlisten')}.`];
+  if (doppelt || doppeltMedis) text.push(`Schon vorhanden und übersprungen: ${doppelt + doppeltMedis}.`);
+  if (anders) text.push(`Bei ${anzahl(anders, 'übersprungenen Messung', 'übersprungenen Messungen')} stehen in der Datei andere Werte. Die Werte in der App wurden behalten.`);
+  if (neu.unlesbar) text.push(`Nicht lesbar und ausgelassen: ${anzahl(neu.unlesbar, 'Zeile', 'Zeilen')}.`);
+  info('Import abgeschlossen', text);
+}
+
+/* ---------- PIN ---------- */
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function pinHash(pin, salz) {
+  const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salz), iterations: 200000 }, roh, 256));
+}
+async function pinStimmt(pin) {
+  const p = JSON.parse(localStorage.getItem('bp.pin'));
+  return p.hash === await pinHash(pin, p.salz);
+}
+function pinFeld(id, text) {
+  const l = el('label', '', text); l.htmlFor = id;
+  const i = el('input', 'pin');
+  Object.assign(i, { id, type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' });
+  return [l, i];
+}
+$('pin-schalter').onclick = () => {
+  const fehler = t => { $('dialog-fehler').textContent = t; return false; };
+  if (!crypto.subtle) return info('PIN nicht verfügbar', 'Die PIN funktioniert nur, wenn die App über eine sichere Adresse (https) geöffnet wurde.');
+  if (localStorage.getItem('bp.pin')) {
+    return frage({
+      titel: 'PIN ausschalten', inhalt: pinFeld('pin-alt', 'Aktuelle PIN'), ja: 'Ausschalten',
+      beiJa: () => {
+        pinStimmt($('pin-alt').value).then(ok => {
+          if (!ok) return fehler('Die PIN stimmt nicht.');
+          localStorage.removeItem('bp.pin');
+          $('dialog').close();
+          zeichneSicherung();
+          melde('PIN ausgeschaltet');
+        });
+        return false;
+      }
+    });
+  }
+  frage({
+    titel: 'PIN einrichten',
+    inhalt: ['Merke dir die PIN gut. Wenn du sie vergisst, kannst du die App nur zurücksetzen und eine Sicherung importieren.',
+      ...pinFeld('pin-neu', 'Neue PIN, 4 Ziffern'), ...pinFeld('pin-neu2', 'PIN wiederholen')],
+    ja: 'PIN speichern',
+    beiJa: () => {
+      const pin = $('pin-neu').value;
+      if (!/^\d{4}$/.test(pin)) return fehler('Die PIN muss aus 4 Ziffern bestehen.');
+      if (pin !== $('pin-neu2').value) return fehler('Die beiden PINs sind verschieden.');
+      const salz = hex(crypto.getRandomValues(new Uint8Array(16)));
+      pinHash(pin, salz).then(hash => {
+        if (!schreib('bp.pin', { salz, hash })) return;
+        $('dialog').close();
+        zeichneSicherung();
+        melde('PIN eingerichtet');
+      });
+      return false;
+    }
+  });
+};
+
+function sperren() {
+  if ($('dialog').open) $('dialog').close();
+  $('app').hidden = true;
+  $('sperre').hidden = false;
+  $('sperre-pin').value = '';
+}
+function oeffnen() {
+  $('sperre').hidden = true;
+  $('sperre-pin').value = '';
+  $('sperre-fehler').textContent = '';
+  $('app').hidden = false;
+  zeitAktualisieren();
+}
+$('sperre-form').onsubmit = async ev => {
+  ev.preventDefault();
+  const versuche = JSON.parse(localStorage.getItem('bp.versuche') || '{"n":0,"bis":0}');
+  const warten = Math.ceil((versuche.bis - Date.now()) / 1000);
+  if (warten > 0) { $('sperre-fehler').textContent = `Zu viele Versuche. Bitte warte noch ${warten} Sekunden.`; return; }
+  if (await pinStimmt($('sperre-pin').value)) {
+    localStorage.removeItem('bp.versuche');
+    return oeffnen();
+  }
+  versuche.n++;
+  if (versuche.n % 5 === 0) versuche.bis = Date.now() + 30000;
+  schreib('bp.versuche', versuche);
+  $('sperre-pin').value = '';
+  $('sperre-pin').focus();
+  $('sperre-fehler').textContent = 'Die PIN stimmt nicht.';
+};
+$('sperre-pin').addEventListener('input', () => {
+  if ($('sperre-pin').value.length === 4) $('sperre-form').requestSubmit();
+});
+$('pin-vergessen').onclick = () => frage({
+  titel: 'App zurücksetzen?',
+  inhalt: ['Ohne PIN lässt sich die App nur zurücksetzen. Dabei werden alle Messungen, Medikamentenlisten und der Name auf diesem Gerät gelöscht.',
+    'Danach kannst du deine letzte Sicherung aus iCloud Drive importieren. Alles, was seitdem dazugekommen ist, geht verloren.'],
+  ja: 'Weiter', rot: true,
+  beiJa: () => {
+    frage({
+      titel: 'Wirklich alles löschen?', inhalt: 'Das lässt sich nicht rückgängig machen.', ja: 'Alles löschen', rot: true,
+      beiJa: () => {
+        for (const k of Object.keys(localStorage)) if (k.startsWith('bp.')) localStorage.removeItem(k);
+        location.reload();
+      }
+    });
+  }
+});
+
+/* ---------- Start ---------- */
+let verborgenSeit = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { verborgenSeit = Date.now(); return; }
+  if (localStorage.getItem('bp.pin') && $('sperre').hidden && Date.now() - verborgenSeit > 5 * 60000) sperren();
+  zeitAktualisieren();
+});
+
+const iosGeraet = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installiert = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const safari = navigator.vendor === 'Apple Computer, Inc.' && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(navigator.userAgent);
+$('browser-hinweis').hidden = safari;
+$('install-hinweis').hidden = !(iosGeraet && safari && !installiert && !localStorage.getItem('bp.hinweis'));
+$('install-ok').onclick = () => {
+  try { localStorage.setItem('bp.hinweis', '1'); } catch {}
+  $('install-hinweis').hidden = true;
+};
+
+zeichneTitel();
+formLeeren();
+zeige('eingabe');
+if (localStorage.getItem('bp.pin')) sperren(); else oeffnen();
+navigator.storage?.persist?.().catch(() => {});
+
+if ('serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {
+    $('offline-stand').textContent = 'Die Offline-Nutzung konnte nicht eingerichtet werden. Bitte öffne die App noch einmal mit Internetverbindung.';
+  });
+  navigator.serviceWorker.ready.then(() => { $('offline-stand').textContent = 'Die App ist vollständig geladen und funktioniert ohne Internet.'; });
+} else {
+  $('offline-stand').textContent = 'Offline-Nutzung ist nur über eine sichere Adresse (https) möglich.';
+}
+</script>
+</body>
+</html>

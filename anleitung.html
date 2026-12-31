@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bedienungsanleitung Blutdruckpass</title>
+<style>
+:root { color-scheme: light dark; --grund: #ffffff; --tinte: #14292b; --leise: #4c6264; --haupt: #0b5a60; --warn-grund: #fff2d6; --warn-tinte: #5c3d00; --linie: #c3d0cc; }
+@media (prefers-color-scheme: dark) { :root { --grund: #0e1a1a; --tinte: #e9f1ef; --leise: #a5b9b7; --haupt: #7fd0cb; --warn-grund: #3b2e10; --warn-tinte: #ffdf9e; --linie: #3a4f4f; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 44rem; padding: calc(env(safe-area-inset-top) + 1rem) 1.2rem calc(env(safe-area-inset-bottom) + 3rem); background: var(--grund); color: var(--tinte); font: 1.125rem/1.55 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 1.8rem; line-height: 1.2; margin: 1rem 0; }
+h2 { font-size: 1.4rem; line-height: 1.25; margin: 2.4rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--linie); }
+h3 { font-size: 1.15rem; margin: 1.5rem 0 .3rem; }
+a { color: var(--haupt); }
+.zurueck { display: inline-block; padding: .7rem 1.1rem; border: 1.5px solid var(--haupt); border-radius: .8rem; text-decoration: none; font-weight: 650; }
+li { margin: .45rem 0; }
+ol, ul { padding-left: 1.6rem; }
+.wichtig { background: var(--warn-grund); color: var(--warn-tinte); padding: .9rem 1.1rem; border-radius: .9rem; }
+.adresse { font-weight: 700; overflow-wrap: anywhere; }
+.test { list-style: none; padding-left: 0; }
+.test li { padding-left: 2rem; position: relative; }
+.test li::before { content: ""; position: absolute; left: 0; top: .25em; width: 1.05rem; height: 1.05rem; border: 1.5px solid var(--haupt); border-radius: .25rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--linie); }
+@media print {
+  .zurueck { display: none; }
+  body { font-size: 11pt; padding: 0; }
+  h2, h3 { break-after: avoid; }
+  h2 { margin-top: 1.6rem; padding-top: .9rem; }
+  p, li, tr, .wichtig { break-inside: avoid; }
+  #zurueckholen { break-before: page; }
+  .wichtig { border: 1.5px solid #b98a2e; background: none; }
+}
+</style>
+</head>
+<body>
+<a class="zurueck" href="index.html">Zurück zur App</a>
+<h1>Bedienungsanleitung<br>Blutdruckpass</h1>
+<p>Adresse der App: <a class="adresse" href="https://blutdruckpass.github.io/Blutdruckmesspass/">https://blutdruckpass.github.io/Blutdruckmesspass/</a></p>
+
+<h2 id="kurz">Das Wichtigste in Kürze</h2>
+<ol>
+  <li><strong>Installieren:</strong> Adresse in Safari öffnen, dann „Teilen“ und „Zum Home-Bildschirm“.</li>
+  <li><strong>Eintragen:</strong> App über das Symbol öffnen, Werte eingeben, „Speichern“.</li>
+  <li><strong>Sichern:</strong> Einmal pro Woche unter „Sicherung“ auf „Exportieren“ tippen und die Datei in iCloud Drive im Ordner „Gesundheit“ ablegen.</li>
+</ol>
+<p class="wichtig"><strong>Deine Werte liegen nur auf diesem Gerät.</strong> Ohne Sicherung sind sie weg, wenn du die App löschst oder das Gerät verlierst.</p>
+
+<h2 id="inhalt">Inhalt</h2>
+<ol>
+  <li><a href="#installieren">App installieren</a></li>
+  <li><a href="#test">Erster Test</a></li>
+  <li><a href="#eingabe">Messung eingeben</a></li>
+  <li><a href="#verlauf">Messungen ansehen, ändern, löschen</a></li>
+  <li><a href="#medikamente">Medikamentenliste erfassen</a></li>
+  <li><a href="#sicherung">Daten sichern (Backup)</a></li>
+  <li><a href="#zurueckholen">Sicherung zurückholen</a></li>
+  <li><a href="#pin">Name und PIN</a></li>
+  <li><a href="#probleme">Wenn etwas nicht klappt</a></li>
+  <li><a href="#daten">Wo deine Daten liegen</a></li>
+</ol>
+
+<h2 id="installieren">1. App installieren</h2>
+<p>Du brauchst iOS oder iPadOS 16.4 oder neuer. Beim Installieren muss das Gerät mit dem Internet verbunden sein. Auf iPhone und iPad gehst du gleich vor.</p>
+<ol>
+  <li>Öffne <strong>Safari</strong> und gib die Adresse der App ein:<br><span class="adresse">blutdruckpass.github.io/Blutdruckmesspass/</span></li>
+  <li>Tippe auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben). Je nach iOS-Version findest du „Teilen“ hinter der Taste mit den drei Punkten.</li>
+  <li>Wähle <strong>Zum Home-Bildschirm</strong>. Falls der Eintrag fehlt, scrolle nach unten oder tippe auf „Mehr“.</li>
+  <li>Falls der Schalter „Als Web-App öffnen“ erscheint, lass ihn eingeschaltet. Tippe auf <strong>Hinzufügen</strong>.</li>
+  <li>Öffne die App über das neue Symbol auf dem Home-Bildschirm.</li>
+</ol>
+<p class="wichtig"><strong>Trage Werte nur in der installierten App ein.</strong> Safari und die App auf dem Home-Bildschirm haben getrennte Speicher. Auch iPhone und iPad gleichen sich nicht automatisch ab.</p>
+
+<h2 id="test">2. Erster Test</h2>
+<p>Prüfe diese Punkte einmal, bevor du dich auf die App verlässt:</p>
+<ul class="test">
+  <li><strong>Vollständig geladen:</strong> Unter „Sicherung“ steht ganz unten: „Die App ist vollständig geladen und funktioniert ohne Internet.“</li>
+  <li><strong>Offline:</strong> Schließe die App, schalte den Flugmodus ein und öffne sie wieder. Sie startet ganz normal. Schalte den Flugmodus danach aus.</li>
+  <li><strong>Speichern:</strong> Gib eine Testmessung ein, schließe die App und öffne sie erneut. Die Messung steht noch im Verlauf.</li>
+  <li><strong>Sichern:</strong> Exportiere die Testmessung und sieh in der App „Dateien“ nach, ob die Datei im Ordner „Gesundheit“ liegt.</li>
+  <li><strong>Kamera:</strong> Fotografiere eine Medikamentenliste und vergleiche den erkannten Text.</li>
+  <li><strong>Aufräumen:</strong> Lösche danach die Testmessung im Verlauf und die Testdatei in „Dateien“.</li>
+</ul>
+
+<h2 id="eingabe">3. Messung eingeben</h2>
+<ol>
+  <li>Tippe unten auf <strong>Eingabe</strong>. Datum und Uhrzeit sind schon ausgefüllt. Beides kannst du ändern.</li>
+  <li>Trage deine Werte ein. Was du nicht gemessen hast, lässt du leer.</li>
+  <li>Schreibe bei Bedarf eine Bemerkung dazu, zum Beispiel „nach dem Spaziergang“.</li>
+  <li>Tippe auf <strong>Speichern</strong>.</li>
+</ol>
+<table>
+  <tr><th>Feld</th><th>Bedeutung</th><th>Die App fragt nach bei</th></tr>
+  <tr><td>Systolisch</td><td>oberer Blutdruckwert, mmHg</td><td>unter 70 oder über 250</td></tr>
+  <tr><td>Diastolisch</td><td>unterer Blutdruckwert, mmHg</td><td>unter 40 oder über 150</td></tr>
+  <tr><td>Puls</td><td>Schläge pro Minute</td><td>unter 30 oder über 220</td></tr>
+  <tr><td>Gewicht</td><td>in kg, zum Beispiel 82,5</td><td>unter 30 oder über 250</td></tr>
+  <tr><td>Zucker-Messwert</td><td>in mmol/l, zum Beispiel 5,5</td><td>unter 2,2 oder über 27,8</td></tr>
+</table>
+<p>Bei einer Nachfrage gehst du mit „Werte korrigieren“ zurück. Mit „Trotzdem speichern“ behältst du den Wert.</p>
+<p class="wichtig"><strong>Die Nachfrage findet nur Tippfehler.</strong> Sie ist keine medizinische Bewertung. Auch ein Wert ohne Nachfrage kann zu hoch oder zu niedrig sein. Besprich deine Werte mit deinem Arzt oder deiner Ärztin.</p>
+<p>Für jeden Zeitpunkt gibt es nur einen Eintrag. Misst du zweimal in derselben Minute, stelle die Uhrzeit beim zweiten Eintrag eine Minute weiter.</p>
+
+<h2 id="verlauf">4. Messungen ansehen, ändern, löschen</h2>
+<p>Unter <strong>Verlauf</strong> stehen alle Messungen, die neueste oben.</p>
+<ul>
+  <li><strong>Bearbeiten:</strong> öffnet die Messung im Formular. Tippe danach auf „Änderung speichern“.</li>
+  <li><strong>Löschen:</strong> entfernt die Messung nach einer Rückfrage endgültig von diesem Gerät.</li>
+</ul>
+
+<h2 id="medikamente">5. Medikamentenliste erfassen</h2>
+<ol>
+  <li>Tippe unten auf <strong>Medikamente</strong>.</li>
+  <li>Wähle „Foto aufnehmen“ oder „Aus Fotomediathek laden“ und bestätige die Rückfrage. Fragt das iPhone nach der Kamera, tippe auf „Erlauben“.</li>
+  <li>Warte, bis der Text gelesen ist. Das kann bis zu einer Minute dauern.</li>
+  <li>Vergleiche jeden Namen und jede Dosierung mit dem Foto und verbessere Fehler direkt im Textfeld.</li>
+  <li>Tippe auf <strong>Geprüft, jetzt speichern</strong>.</li>
+</ol>
+<p>Am besten klappt es mit gedruckten Listen, geradem Blick und gutem Licht. Handschrift wird meist nicht erkannt. Dann wähle „Ohne Foto eintippen“. Gespeichert wird nur der Text, nicht das Foto.</p>
+<p>Ändert sich deine Medikation, speichere eine neue Liste mit neuem Datum. Frühere Listen bleiben erhalten, bis du sie löschst.</p>
+<p class="wichtig">Die Erkennung ersetzt nicht die Prüfung durch Arzt oder Apotheke.</p>
+
+<h2 id="sicherung">6. Daten sichern (Backup)</h2>
+<h3>Einmalig: Ordner anlegen</h3>
+<ol>
+  <li>Öffne die App <strong>Dateien</strong> und tippe auf „Durchsuchen“ und dann auf „iCloud Drive“.</li>
+  <li>Tippe auf die Taste mit den drei Punkten, dann auf „Neuer Ordner“. Nenne ihn <strong>Gesundheit</strong>.</li>
+</ol>
+<h3>Einmal pro Woche: exportieren</h3>
+<ol>
+  <li>Tippe im Blutdruckpass auf <strong>Sicherung</strong> und dann auf <strong>Exportieren</strong>.</li>
+  <li>Bestätige mit „Ja, exportieren“.</li>
+  <li>Wähle im Teilen-Menü <strong>In Dateien sichern</strong>.</li>
+  <li>Wähle <strong>iCloud Drive</strong>, dann den Ordner <strong>Gesundheit</strong>, und tippe auf „Sichern“.</li>
+</ol>
+<p>Unter „Sicherung“ siehst du, wann du zuletzt exportiert hast.</p>
+<p>Jede Datei enthält alle Messungen und Medikamentenlisten, die gerade in der App stehen. Datum und Uhrzeit stehen im Dateinamen. Behalte zur Sicherheit die letzten drei Dateien.</p>
+<p>Die Datei lässt sich in Numbers und Excel öffnen, zum Beispiel zum Ausdrucken für den Arztbesuch. Sie ist nicht verschlüsselt. Gib sie nur an Personen weiter, die deine Werte sehen dürfen.</p>
+
+<h2 id="zurueckholen">7. Sicherung zurückholen</h2>
+<p>So stellst du deine Daten auf einem neuen Gerät wieder her oder überträgst sie vom iPhone auf das iPad:</p>
+<ol>
+  <li>Installiere die App wie in Kapitel 1 und öffne sie vom Home-Bildschirm.</li>
+  <li>Tippe auf <strong>Sicherung</strong>, dann auf <strong>Datei importieren</strong> und bestätige.</li>
+  <li>Wähle iCloud Drive, den Ordner „Gesundheit“ und die neueste Datei.</li>
+  <li>Die App zeigt an, wie viele Einträge dazugekommen sind.</li>
+</ol>
+<ul>
+  <li>Vorhandene Einträge bleiben erhalten. Gibt es zu einem Datum und einer Uhrzeit schon eine Messung, wird die aus der Datei übersprungen, auch wenn ihre Werte anders sind.</li>
+  <li>Einträge, die du in der App gelöscht hast, kommen zurück, wenn sie noch in der Datei stehen.</li>
+  <li>Der Name wird nicht übernommen. Trage ihn auf einem neuen Gerät neu ein, siehe Kapitel 8.</li>
+</ul>
+
+<h2 id="pin">8. Name und PIN</h2>
+<h3>Name</h3>
+<p>Wenn du möchtest, zeigt die App deinen Namen an. Tippe unter <strong>Sicherung</strong> auf <strong>Namen eingeben</strong>, trage den Namen ein und tippe auf „Speichern“. Er steht dann oben in der App, auf dem PIN-Bildschirm, in der Exportdatei und in ihrem Dateinamen.</p>
+<p>Mit „Namen ändern“ kannst du ihn jederzeit anpassen. Leerst du das Feld und speicherst, wird kein Name mehr angezeigt.</p>
+<h3>PIN</h3>
+<p>Unter <strong>Sicherung</strong> kannst du mit „PIN einrichten“ eine PIN mit 4 Ziffern festlegen. Die App fragt sie beim Öffnen ab und auch, wenn sie länger als 5 Minuten im Hintergrund war. Nach 5 falschen Versuchen musst du 30 Sekunden warten.</p>
+<p>Die PIN ist nur eine Komfortfunktion und verschlüsselt deine Daten nicht. Den eigentlichen Schutz bildet der Code deines iPhones oder iPads.</p>
+<p class="wichtig"><strong>PIN vergessen?</strong> Dann lässt sich die App nur zurücksetzen. Dabei werden alle Daten auf dem Gerät gelöscht. Zurück kommt nur, was in deiner letzten Sicherung steht.</p>
+
+<h2 id="probleme">9. Wenn etwas nicht klappt</h2>
+<ul>
+  <li><strong>Meine Einträge fehlen:</strong> Öffne die App über das Symbol auf dem Home-Bildschirm, nicht in Safari.</li>
+  <li><strong>Die App startet offline nicht oder liest keine Fotos:</strong> Öffne sie einmal mit Internetverbindung und sieh unter „Sicherung“ nach, ob sie vollständig geladen ist.</li>
+  <li><strong>Die Kamera öffnet sich nicht:</strong> Prüfe in den iPhone-Einstellungen unter „Apps“ und „Safari“, ob die Kamera erlaubt ist.</li>
+  <li><strong>Der Export wurde abgebrochen:</strong> Es wurde nichts gesichert. Tippe noch einmal auf „Exportieren“.</li>
+  <li><strong>„Datei nicht erkannt“ beim Import:</strong> Wähle eine Datei, deren Name mit „Blutdruckpass“ beginnt.</li>
+  <li><strong>Eine neue Fassung der App erscheint nicht:</strong> Öffne die App mit Internetverbindung, schließe sie ganz und öffne sie noch einmal. Lösche sie dafür nicht, sonst sind deine Einträge weg.</li>
+</ul>
+
+<h2 id="daten">10. Wo deine Daten liegen</h2>
+<ul>
+  <li><strong>Messungen, Medikamentenlisten und dein Name</strong> bleiben auf deinem Gerät. Die App überträgt sie nicht ins Internet. Nur du gibst sie beim Export weiter.</li>
+  <li><strong>Öffentlich sichtbar</strong> ist nur die leere App, für jeden, der die Adresse kennt.</li>
+  <li><strong>Lade niemals</strong> exportierte Dateien oder Fotos deiner Listen zu GitHub hoch.</li>
+</ul>
+<p><a class="zurueck" href="index.html">Zurück zur App</a></p>
+</body>
+</html>
